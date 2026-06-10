@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm-provider-connector-config
+data:
+  LPC_ENVIRONMENT: "local-k3s"
+  LPC_LOG_LEVEL: "INFO"
+  LPC_DEEPSEEK_BASE_URL: "https://api.deepseek.com"
+  LPC_DEEPSEEK_TIMEOUT_SECONDS: "30"
+  LPC_DEEPSEEK_MAX_RETRIES: "2"
+  LPC_MODEL_FAST: "deepseek-chat"
+  LPC_MODEL_BALANCED: "deepseek-chat"
+  LPC_MODEL_POWERFUL: "deepseek-reasoner"
+  NO_PROXY: "localhost,127.0.0.1,192.168.0.0/16,.svc,.cluster.local"
+  no_proxy: "localhost,127.0.0.1,192.168.0.0/16,.svc,.cluster.local"
+

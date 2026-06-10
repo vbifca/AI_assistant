@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-communication-gateway
+  namespace: user-communication-gateway
+  labels:
+    app.kubernetes.io/name: user-communication-gateway
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: user-communication-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: user-communication-gateway
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: app
+          image: localhost:5000/user-communication-gateway:local
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: SERVICE_NAME
+              value: user-communication-gateway
+            - name: ENVIRONMENT
+              value: local-k3s
+            - name: LOG_LEVEL
+              value: INFO
+            - name: ASSISTANT_ORCHESTRATOR_URL
+              value: http://assistant-orchestrator.assistant-orchestrator.svc.cluster.local
+            - name: HTTP_PROXY
+              value: http://127.0.0.1:2080
+            - name: HTTPS_PROXY
+              value: http://127.0.0.1:2080
+            - name: NO_PROXY
+              value: localhost,127.0.0.1,.svc,.cluster.local,10.42.0.0/16,10.43.0.0/16,192.168.1.0/24
+            - name: LOKI_URL
+              value: http://loki.observability.svc.cluster.local:3100
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: user-communication-gateway-secrets
+                  key: TELEGRAM_BOT_TOKEN
+            - name: TELEGRAM_ALLOWED_CHAT_IDS
+              value: "2067312487"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

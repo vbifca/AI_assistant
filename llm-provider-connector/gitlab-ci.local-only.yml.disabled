@@ -1,0 +1,35 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  IMAGE_NAME: "localhost:5000/llm-provider-connector"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+
+test:
+  stage: test
+  image: python:3.13-slim
+  script:
+    - python -m pip install --no-cache-dir -r requirements-dev.txt
+    - python -m compileall src
+    - PYTHONPATH=src pytest -q
+
+build:
+  stage: build
+  image: docker:27
+  script:
+    - docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+    - docker push "$IMAGE_NAME:$IMAGE_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy:
+  stage: deploy
+  image: alpine/k8s:1.35.5
+  script:
+    - kubectl apply -k k8s
+    - kubectl -n llm-provider-connector set image deployment/llm-provider-connector app="$IMAGE_NAME:$IMAGE_TAG"
+    - kubectl -n llm-provider-connector rollout status deployment/llm-provider-connector --timeout=120s
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

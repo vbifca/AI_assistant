@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memory-service
+  namespace: memory-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: memory-service
+  template:
+    metadata:
+      labels:
+        app: memory-service
+    spec:
+      containers:
+        - name: app
+          image: localhost:5000/memory-service:local
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: memory-service-config
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: memory-service-postgres-secrets
+                  key: postgres-password
+            - name: MEMORY_SERVICE_DATABASE_URL
+              value: postgresql+asyncpg://memory_service:$(POSTGRES_PASSWORD)@memory-service-postgres:5432/memory_service
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+

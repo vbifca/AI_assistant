@@ -1,0 +1,33 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  IMAGE_NAME: "localhost:5000/user-communication-gateway:local"
+  KUBECONFIG: "/etc/rancher/k3s/k3s.yaml"
+  NO_PROXY: "localhost,127.0.0.1,192.168.1.131,.svc,.cluster.local,10.42.0.0/16,10.43.0.0/16"
+  no_proxy: "localhost,127.0.0.1,192.168.1.131,.svc,.cluster.local,10.42.0.0/16,10.43.0.0/16"
+
+test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - python -m compileall src
+
+build:
+  stage: build
+  image: docker:27-cli
+  script:
+    - docker build -t "$IMAGE_NAME" .
+    - docker push "$IMAGE_NAME"
+
+deploy:
+  stage: deploy
+  image: docker:27-cli
+  script:
+    - kubectl apply -k k8s
+    - kubectl -n user-communication-gateway rollout restart deployment/user-communication-gateway
+    - kubectl -n user-communication-gateway rollout status deployment/user-communication-gateway
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

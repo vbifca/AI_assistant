@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: memory-service
+  namespace: memory-service
+spec:
+  selector:
+    app: memory-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+

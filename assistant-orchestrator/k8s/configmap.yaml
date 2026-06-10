@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: assistant-orchestrator-config
+  namespace: assistant-orchestrator
+data:
+  ASSISTANT_ORCHESTRATOR_LOG_LEVEL: "INFO"
+  ASSISTANT_ORCHESTRATOR_MEMORY_SERVICE_URL: "http://memory-service.memory-service.svc.cluster.local"
+  ASSISTANT_ORCHESTRATOR_LLM_CONNECTOR_URL: "http://llm-provider-connector.llm-provider-connector.svc.cluster.local:8080"
+  ASSISTANT_ORCHESTRATOR_GATEWAY_URL: "http://user-communication-gateway.user-communication-gateway.svc.cluster.local:8080"
+  ASSISTANT_ORCHESTRATOR_MAX_ACTION_STEPS: "3"
+  ASSISTANT_ORCHESTRATOR_SUMMARY_TRIGGER_MESSAGES: "6"

@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: llm-provider-connector
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+
+images:
+  - name: llm-provider-connector
+    newName: localhost:5000/llm-provider-connector
+    newTag: local
+

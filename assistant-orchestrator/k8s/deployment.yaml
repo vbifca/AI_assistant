@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-orchestrator
+  namespace: assistant-orchestrator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: assistant-orchestrator
+  template:
+    metadata:
+      labels:
+        app: assistant-orchestrator
+    spec:
+      containers:
+        - name: app
+          image: localhost:5000/assistant-orchestrator:local
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: assistant-orchestrator-config
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+

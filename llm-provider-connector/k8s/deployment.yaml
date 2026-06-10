@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-provider-connector
+  labels:
+    app: llm-provider-connector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: llm-provider-connector
+  template:
+    metadata:
+      labels:
+        app: llm-provider-connector
+        service: llm-provider-connector
+        environment: local-k3s
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: app
+          image: llm-provider-connector:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: llm-provider-connector-config
+          env:
+            - name: LPC_DEEPSEEK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-provider-connector-secrets
+                  key: deepseek-api-key
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
